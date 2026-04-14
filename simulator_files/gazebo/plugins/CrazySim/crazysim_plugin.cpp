@@ -54,6 +54,13 @@ void GzCrazyflieInterface::Configure(const gz::sim::Entity &_entity,
 	magnetic_field_sub_topic_ = sdfClone->Get<std::string>("magSubTopic");
 	barometer_sub_topic_ = sdfClone->Get<std::string>("baroSubTopic");
 	cf_id_ = sdfClone->Get<int>("cfId");
+	
+	// Check if Ingenuity helicopter mode is enabled
+	isIngenuityMode = false;
+	if (sdfClone->HasElement("isIngenuityMode")) {
+		isIngenuityMode = sdfClone->Get<bool>("isIngenuityMode", false).first;
+		gzmsg << "Ingenuity mode: " << (isIngenuityMode ? "enabled" : "disabled") << std::endl;
+	}
 
 	// ---------- Setup socket for Crazyflie firmware -----------
 	std::string dest_addr_cfFirm = cffirm_addr;
@@ -314,6 +321,14 @@ void GzCrazyflieInterface::initializeSubsAndPub() {
 	
 	motor_velocity_reference_pub_ = node_.Advertise<gz::msgs::Actuators>(cf_prefix + "_" + std::to_string(cf_id_) + motor_velocity_reference_pub_topic_);
 	
+	// For Ingenuity helicopter mode, create servo publishers for cyclic pitch control
+	if (isIngenuityMode) {
+		std::string modelName = cf_prefix + "_" + std::to_string(cf_id_);
+		servo_roll_pub_ = node_.Advertise<gz::msgs::Double>("/model/" + modelName + "/servo_0");
+		servo_pitch_pub_ = node_.Advertise<gz::msgs::Double>("/model/" + modelName + "/servo_1");
+		gzmsg << "Ingenuity servo publishers created" << std::endl;
+	}
+	
 	isInit = true;
 	gzmsg << "Init subs and Pubs done : " << std::endl;
 }
@@ -322,10 +337,21 @@ void GzCrazyflieInterface::handleMotorsMessage(const uint8_t* data) {
 	crtpMotorsDataResponse* motorsData = (crtpMotorsDataResponse *) data;
 	{
 		std::unique_lock<std::mutex> mlock(motors_mutex);
-		m_motor_command_.m1 = PWM2OMEGA(motorsData->m1);
-		m_motor_command_.m2 = PWM2OMEGA(motorsData->m2);
-		m_motor_command_.m3 = PWM2OMEGA(motorsData->m3);
-		m_motor_command_.m4 = PWM2OMEGA(motorsData->m4);
+		if (isIngenuityMode) {
+			// Ingenuity mode: m1,m2 are motors, m3,m4 are servos
+			m_motor_command_.m1 = PWM2OMEGA(motorsData->m1);
+			m_motor_command_.m2 = PWM2OMEGA(motorsData->m2);
+			// For servos: use PWM value directly as position (joint position controller)
+			// The joint position controller will map PWM [0, 65535] to joint angle [-0.174, 0.174]
+			m_motor_command_.m3 = (double)motorsData->m3;
+			m_motor_command_.m4 = (double)motorsData->m4;
+		} else {
+			// Quadrotor mode: all 4 are motors
+			m_motor_command_.m1 = PWM2OMEGA(motorsData->m1);
+			m_motor_command_.m2 = PWM2OMEGA(motorsData->m2);
+			m_motor_command_.m3 = PWM2OMEGA(motorsData->m3);
+			m_motor_command_.m4 = PWM2OMEGA(motorsData->m4);
+		}
 	}
 
 }
@@ -341,12 +367,32 @@ void GzCrazyflieInterface::recvCfLib(uint8_t* data , int len) {
 
 
 void GzCrazyflieInterface::writeMotors() {
-	m_motor_speed.clear_velocity();
 	motors_mutex.lock();
-	m_motor_speed.add_velocity(m_motor_command_.m1); // 0
-	m_motor_speed.add_velocity(m_motor_command_.m2); // 1
-	m_motor_speed.add_velocity(m_motor_command_.m3); // 2
-	m_motor_speed.add_velocity(m_motor_command_.m4); // 3
-	motors_mutex.unlock();
-	motor_velocity_reference_pub_.Publish(m_motor_speed);
+	if (isIngenuityMode) {
+		// Ingenuity mode: m1,m2 are motors, m3,m4 are servos
+		m_motor_speed.clear_velocity();
+		m_motor_speed.add_velocity(m_motor_command_.m1); // upper rotor
+		m_motor_speed.add_velocity(m_motor_command_.m2); // lower rotor
+		motors_mutex.unlock();
+		motor_velocity_reference_pub_.Publish(m_motor_speed);
+		
+		// Publish servo commands separately
+		// Map PWM [0, 65535] to joint angle [-0.174, 0.174] radians (-10 to +10 degrees)
+		gz::msgs::Double servo_msg;
+		double servo_roll_angle = ((m_motor_command_.m3 / 65535.0) * 2.0 - 1.0) * 0.174;
+		double servo_pitch_angle = ((m_motor_command_.m4 / 65535.0) * 2.0 - 1.0) * 0.174;
+		servo_msg.set_data(servo_roll_angle);
+		servo_roll_pub_.Publish(servo_msg);
+		servo_msg.set_data(servo_pitch_angle);
+		servo_pitch_pub_.Publish(servo_msg);
+	} else {
+		// Quadrotor mode: all 4 are motors
+		m_motor_speed.clear_velocity();
+		m_motor_speed.add_velocity(m_motor_command_.m1); // 0
+		m_motor_speed.add_velocity(m_motor_command_.m2); // 1
+		m_motor_speed.add_velocity(m_motor_command_.m3); // 2
+		m_motor_speed.add_velocity(m_motor_command_.m4); // 3
+		motors_mutex.unlock();
+		motor_velocity_reference_pub_.Publish(m_motor_speed);
+	}
 }

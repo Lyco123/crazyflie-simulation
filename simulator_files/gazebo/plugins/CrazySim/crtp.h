@@ -829,6 +829,17 @@ struct crtpMotorsDataResponse
 } __attribute__((packed));
 CHECKSIZE_RESPONSE(crtpMotorsDataResponse)
 
+// Ingenuity helicopter mode: m1,m2 are motors, m3,m4 are servos
+struct crtpMotorsDataIngenuity
+{
+    const crtp header;
+    uint16_t m1;  // upper rotor motor
+    uint16_t m2;  // lower rotor motor
+    uint16_t m3;  // roll servo (aileron)
+    uint16_t m4;  // pitch servo (elevator)
+} __attribute__((packed));
+CHECKSIZE_RESPONSE(crtpMotorsDataIngenuity)
+
 struct crtpImuSimDataResponse
 {
   const crtp header;

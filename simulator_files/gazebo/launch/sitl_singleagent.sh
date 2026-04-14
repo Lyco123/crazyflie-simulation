@@ -11,7 +11,7 @@ function spawn_model() {
 	Y=$4 # spawn y position
 	X=${X:=$X}
 	Y=${Y:=$Y}
-	SUPPORTED_MODELS=("crazyflie", "crazyflie_thrust_upgrade")
+	SUPPORTED_MODELS=("crazyflie" "crazyflie_thrust_upgrade" "ingenuity")
 	if [[ " ${SUPPORTED_MODELS[*]} " != *"$MODEL"* ]];
 	then
 		echo "ERROR: Currently only vehicle model $MODEL is not supported!"

@@ -149,6 +149,11 @@ namespace crazyflie_interface
 			gz::transport::Node node_;
 			gz::transport::Node::Publisher motor_velocity_reference_pub_;
 
+			// Ingenuity helicopter mode: servos for cyclic pitch
+			gz::transport::Node::Publisher servo_roll_pub_;
+			gz::transport::Node::Publisher servo_pitch_pub_;
+			bool isIngenuityMode;
+
 			struct MotorsCommand {
 				float m1;
 				float m2;

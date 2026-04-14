@@ -1,0 +1,9 @@
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/gz_crazysim_plugin.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/gz_servo_control_plugin.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/gz_motor_control_plugin.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/edit_cache.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/rebuild_cache.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/list_install_components.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/install.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/install/local.dir
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/CMakeFiles/install/strip.dir

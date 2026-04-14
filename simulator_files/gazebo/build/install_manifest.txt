@@ -1,0 +1,3 @@
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/lib/libgz_crazysim_plugin.so
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/lib/libgz_servo_control_plugin.so
+/home/ly/CrazySim/crazyflie-firmware/tools/crazyflie-simulation/simulator_files/gazebo/build/lib/libgz_motor_control_plugin.so
